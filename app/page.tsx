@@ -30,26 +30,24 @@ async function getHomeData() {
     process.env.API_URL ||
     "https://api.khatooncollection.in/api";
 
-  const [sliderRes, catRes, productsRes] = await Promise.all([
-    fetchWithReporting(`${api}/home-slider`, "home-slider"),
+  const [catRes, productsRes] = await Promise.all([
     fetchWithReporting(`${api}/categories`, "categories"),
     fetchWithReporting(`${api}/publicproducts?limit=16&sort=newest`, "publicproducts"),
   ]);
 
   return {
-    sliderData: sliderRes?.data || null,
     categoriesData: Array.isArray(catRes?.data) ? catRes.data : [],
     productsData: Array.isArray(productsRes?.data) ? productsRes.data : [],
   };
 }
 
 export default async function HomePage() {
-  const { sliderData, categoriesData, productsData } = await getHomeData();
+  const { categoriesData, productsData } = await getHomeData();
 
   return (
     <main>
       {/* Hero Slider */}
-      <HomeSlider initialData={sliderData} />
+      <HomeSlider />
 
       {/* Shop by Categories */}
       <CategoryStrip initialData={categoriesData} />

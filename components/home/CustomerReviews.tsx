@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import "swiper/css";
@@ -15,6 +15,7 @@ type Review = {
   product: string;
   verified: boolean;
   platform: "whatsapp" | "instagram";
+  image: string;
 };
 
 const reviews: Review[] = [
@@ -27,26 +28,29 @@ const reviews: Review[] = [
     product: "Pink & Black Suit Set",
     verified: true,
     platform: "whatsapp",
+    image: "/reviews/review-3.jpg",
   },
   {
     id: 2,
     name: "Loyal Customer",
     city: "Delhi",
     rating: 5,
-    text: "I received the dress... you never disappointed me. The dress is extremely beautiful and elegant. The courier service was smooth. Didn't expect to receive the parcel within 3-4 days of my order. Received it so early! Thank you Khatoon Collection, happy shopping from you as always.",
+    text: "I received the dress... you never disappointed me. The dress is extremely beautiful and elegant. The courier service was smooth. Received it so early! Thank you Khatoon Collection, happy shopping from you as always.",
     product: "Embroidered Cord Set",
     verified: true,
     platform: "whatsapp",
+    image: "/reviews/review-2.jpg",
   },
   {
     id: 3,
     name: "First-Time Buyer",
     city: "Hyderabad",
     rating: 5,
-    text: "Assalamualaikum... parcel mil gaya. Bhot khubsurat joda hai, Alhamdulillah! Pahli baar aap se shopping ki hoon aur experience bhot accha raha. The outfit is absolutely gorgeous!",
+    text: "Assalamualaikum... parcel mil gaya. Bhot khubsurat joda hai, Alhamdulillah! Pahli baar aap se shopping ki hoon aur experience bhot accha raha.",
     product: "Premium Embroidered Suit",
     verified: true,
     platform: "whatsapp",
+    image: "/reviews/review-4.jpg",
   },
   {
     id: 4,
@@ -57,26 +61,7 @@ const reviews: Review[] = [
     product: "Viral Cord Set",
     verified: true,
     platform: "instagram",
-  },
-  {
-    id: 5,
-    name: "Satisfied Buyer",
-    city: "Bangalore",
-    rating: 5,
-    text: "Pre-booking karke intezaar karne walon ka special thanks! The wait was totally worth it. The fabric quality is premium and the embroidery work is stunning. Best ethnic wear I've found online.",
-    product: "Pre-Booking Special",
-    verified: true,
-    platform: "instagram",
-  },
-  {
-    id: 6,
-    name: "Happy Shopper",
-    city: "Lucknow",
-    rating: 5,
-    text: "Allah paak apke business me bahaut kamiyabi ata farmaye! The quality speaks for itself. I keep coming back because every piece is handcrafted with such care and love. Highly recommend!",
-    product: "Designer Collection",
-    verified: true,
-    platform: "whatsapp",
+    image: "/reviews/review-1.jpg",
   },
 ];
 
@@ -121,42 +106,42 @@ function PlatformBadge({ platform }: { platform: "whatsapp" | "instagram" }) {
 
 export default function CustomerReviews() {
   return (
-    <section className="w-full bg-[#fdf8f5] py-14 md:py-20 overflow-hidden">
+    <section className="w-full bg-[#fdf8f5] py-10 md:py-20 overflow-hidden">
       <div className="mx-auto max-w-[1400px] px-4">
         {/* Header */}
-        <div className="text-center mb-10">
+        <div className="text-center mb-8 md:mb-10">
           <span className="text-[11px] tracking-[0.25em] text-[#f57bb4] uppercase font-bold block mb-2">
             Real Customer Love
           </span>
-          <h2 className="font-serif text-[24px] sm:text-[34px] tracking-[0.08em] text-black">
+          <h2 className="font-serif text-[22px] sm:text-[34px] tracking-[0.08em] text-black">
             What Our Customers Say
           </h2>
-          <p className="mt-2 text-sm text-gray-500 max-w-lg mx-auto">
+          <p className="mt-2 text-[12px] sm:text-sm text-gray-500 max-w-lg mx-auto">
             Real reviews from real customers — straight from WhatsApp and Instagram
           </p>
           <div className="w-12 h-0.5 bg-[#f57bb4] mx-auto mt-4" />
         </div>
 
         {/* Trust stats */}
-        <div className="flex items-center justify-center gap-6 sm:gap-10 mb-10">
+        <div className="flex items-center justify-center gap-4 sm:gap-10 mb-8 md:mb-10">
           <div className="text-center">
-            <div className="text-[28px] sm:text-[36px] font-serif font-bold text-black">10K+</div>
-            <div className="text-[11px] sm:text-[12px] text-gray-500 tracking-wider uppercase">Happy Customers</div>
+            <div className="text-[24px] sm:text-[36px] font-serif font-bold text-black">10K+</div>
+            <div className="text-[10px] sm:text-[12px] text-gray-500 tracking-wider uppercase">Happy Customers</div>
           </div>
-          <div className="w-px h-10 bg-gray-200" />
+          <div className="w-px h-8 sm:h-10 bg-gray-200" />
           <div className="text-center">
-            <div className="text-[28px] sm:text-[36px] font-serif font-bold text-black">4.9</div>
-            <div className="text-[11px] sm:text-[12px] text-gray-500 tracking-wider uppercase">Avg Rating</div>
+            <div className="text-[24px] sm:text-[36px] font-serif font-bold text-black">4.9</div>
+            <div className="text-[10px] sm:text-[12px] text-gray-500 tracking-wider uppercase">Avg Rating</div>
           </div>
-          <div className="w-px h-10 bg-gray-200" />
+          <div className="w-px h-8 sm:h-10 bg-gray-200" />
           <div className="text-center">
-            <div className="text-[28px] sm:text-[36px] font-serif font-bold text-black">100%</div>
-            <div className="text-[11px] sm:text-[12px] text-gray-500 tracking-wider uppercase">Authentic</div>
+            <div className="text-[24px] sm:text-[36px] font-serif font-bold text-black">100%</div>
+            <div className="text-[10px] sm:text-[12px] text-gray-500 tracking-wider uppercase">Authentic</div>
           </div>
         </div>
 
-        {/* Reviews slider on mobile, grid on desktop */}
-        <div className="hidden md:grid grid-cols-3 gap-5">
+        {/* Desktop grid */}
+        <div className="hidden md:grid grid-cols-2 lg:grid-cols-4 gap-5">
           {reviews.map((r) => (
             <ReviewCard key={r.id} review={r} />
           ))}
@@ -166,8 +151,8 @@ export default function CustomerReviews() {
         <div className="md:hidden">
           <Swiper
             modules={[Autoplay, Pagination]}
-            spaceBetween={16}
-            slidesPerView={1.15}
+            spaceBetween={12}
+            slidesPerView={1.2}
             centeredSlides
             autoplay={{ delay: 4000, disableOnInteraction: false }}
             pagination={{ clickable: true }}
@@ -187,44 +172,52 @@ export default function CustomerReviews() {
 
 function ReviewCard({ review: r }: { review: Review }) {
   return (
-    <div className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-50 h-full flex flex-col">
-      {/* Top row: stars + platform */}
-      <div className="flex items-center justify-between mb-4">
-        <StarRating rating={r.rating} />
-        <PlatformBadge platform={r.platform} />
+    <div className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-50 h-full flex flex-col">
+      {/* Review screenshot image */}
+      <div className="relative w-full aspect-[9/16] max-h-[280px] md:max-h-[320px] overflow-hidden">
+        <Image
+          src={r.image}
+          alt={`${r.name} review`}
+          fill
+          className="object-cover object-top"
+          sizes="(max-width: 768px) 80vw, 25vw"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+          <PlatformBadge platform={r.platform} />
+          <StarRating rating={r.rating} />
+        </div>
       </div>
 
-      {/* Quote */}
-      <div className="flex-1">
-        <p className="text-[13px] sm:text-[14px] text-gray-700 leading-relaxed italic">
+      {/* Content */}
+      <div className="p-4 flex flex-col flex-1">
+        <p className="text-[12px] sm:text-[13px] text-gray-700 leading-relaxed italic flex-1 line-clamp-4">
           &ldquo;{r.text}&rdquo;
         </p>
-      </div>
 
-      {/* Product tag */}
-      <div className="mt-4 mb-4">
-        <span className="text-[10px] font-medium text-[#f57bb4] bg-[#f57bb4]/5 px-3 py-1 rounded-full">
-          {r.product}
-        </span>
-      </div>
-
-      {/* Customer info */}
-      <div className="flex items-center gap-3 pt-4 border-t border-gray-50">
-        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#f57bb4] to-[#d35a9a] flex items-center justify-center text-white text-xs font-bold shadow-sm">
-          {r.name.charAt(0)}
-        </div>
-        <div className="flex-1">
-          <div className="text-sm font-semibold text-gray-900">{r.name}</div>
-          <div className="text-[11px] text-gray-400">{r.city}</div>
-        </div>
-        {r.verified && (
-          <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
-            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-            </svg>
-            Verified
+        <div className="mt-3 mb-3">
+          <span className="text-[9px] font-medium text-[#f57bb4] bg-pink-50 px-2.5 py-1 rounded-full">
+            {r.product}
           </span>
-        )}
+        </div>
+
+        <div className="flex items-center gap-2.5 pt-3 border-t border-gray-50">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#f57bb4] to-[#d35a9a] flex items-center justify-center text-white text-[11px] font-bold shadow-sm">
+            {r.name.charAt(0)}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-[12px] font-semibold text-gray-900">{r.name}</div>
+            <div className="text-[10px] text-gray-400">{r.city}</div>
+          </div>
+          {r.verified && (
+            <span className="text-[9px] font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded-full inline-flex items-center gap-0.5">
+              <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              Verified
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -219,16 +219,16 @@ export default function BestSellingSection({ initialData }: { initialData?: Prod
 
   return (
     <>
-      <section className="w-full bg-white py-10 md:py-16">
-        <div className="mx-auto max-w-[1400px] px-4">
-          <div className="text-center mb-10">
-            <span className="text-[11px] tracking-[0.25em] text-[#f57bb4] uppercase font-bold block mb-2">
+      <section className="w-full bg-white py-8 md:py-16">
+        <div className="mx-auto max-w-[1400px] px-3 md:px-4">
+          <div className="text-center mb-6 md:mb-10">
+            <span className="text-[10px] md:text-[11px] tracking-[0.25em] text-[#f57bb4] uppercase font-bold block mb-1.5">
               Loved by Thousands
             </span>
-            <h2 className="font-serif text-[24px] sm:text-[34px] tracking-[0.08em] text-black">
+            <h2 className="font-serif text-[20px] sm:text-[34px] tracking-[0.08em] text-black">
               Best Sellers
             </h2>
-            <div className="w-12 h-0.5 bg-[#f57bb4] mx-auto mt-3" />
+            <div className="w-10 md:w-12 h-0.5 bg-[#f57bb4] mx-auto mt-2 md:mt-3" />
           </div>
 
           {loading ? (
@@ -236,7 +236,7 @@ export default function BestSellingSection({ initialData }: { initialData?: Prod
           ) : bestSellers.length === 0 ? (
             <div className="py-10 text-center text-sm text-gray-400">No products found.</div>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 md:gap-5">
               {bestSellers.map((p) => (
                 <ProductCard key={p.id} product={p} onQuickBuy={setQuickBuy} />
               ))}
@@ -327,10 +327,10 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
   }, [selectedSize, sizes, product, addToCart, img, onQuickBuy, router]);
 
   return (
-    <div className="w-full bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-500 group relative">
+    <div className="w-full bg-white rounded-xl md:rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-500 group relative">
       {/* Image */}
       <Link href={`/products/${product.slug}`} className="block">
-        <div className="relative w-full aspect-[3/4] bg-[#faf8f6] overflow-hidden">
+        <div className="relative w-full aspect-[4/5] md:aspect-[3/4] bg-[#faf8f6] overflow-hidden">
           <Image
             src={img}
             alt={product.name}
@@ -343,7 +343,7 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
           {/* Wishlist */}
           <button
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setWishlist(!wishlist); }}
-            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:shadow-md transition-all duration-300 z-10"
+            className="absolute top-2 right-2 md:top-3 md:right-3 w-7 h-7 md:w-9 md:h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:shadow-md transition-all duration-300 z-10"
           >
             <svg className={`w-[18px] h-[18px] transition-colors duration-300 ${wishlist ? "text-red-500 fill-red-500" : "text-gray-400"}`} viewBox="0 0 24 24" fill={wishlist ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -352,7 +352,7 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
 
           {/* Discount badge */}
           {discountPercent > 0 && (
-            <span className="absolute top-3 left-3 bg-[#f57bb4] text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+            <span className="absolute top-2 left-2 md:top-3 md:left-3 bg-[#f57bb4] text-white text-[8px] md:text-[10px] font-bold px-1.5 md:px-2.5 py-0.5 md:py-1 rounded-full shadow-sm">
               {discountPercent}% OFF
             </span>
           )}
@@ -360,47 +360,44 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
       </Link>
 
       {/* Product info */}
-      <div className="p-3.5 md:p-4">
-        {/* Category + SKU */}
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[9px] md:text-[10px] font-semibold tracking-[0.1em] text-gray-400 uppercase truncate">
-            {category}
-          </span>
-          <span className="text-[9px] md:text-[10px] font-bold tracking-wider text-[#f57bb4] bg-pink-50 px-2 py-0.5 rounded-full whitespace-nowrap">
+      <div className="p-2.5 md:p-4">
+        {/* SKU badge */}
+        <div className="mb-1">
+          <span className="text-[8px] md:text-[10px] font-bold tracking-wider text-[#f57bb4] bg-pink-50 px-1.5 md:px-2 py-0.5 rounded-full">
             {sku}
           </span>
         </div>
 
         {/* Name */}
         <Link href={`/products/${product.slug}`}>
-          <h3 className="text-[13px] md:text-[14px] text-gray-900 font-semibold line-clamp-1 leading-snug hover:text-[#f57bb4] transition-colors">
+          <h3 className="text-[12px] md:text-[14px] text-gray-900 font-semibold line-clamp-1 leading-snug hover:text-[#f57bb4] transition-colors">
             {product.name}
           </h3>
         </Link>
 
         {/* Price */}
-        <div className="mt-1.5 flex items-baseline gap-2">
-          <span className="text-[16px] md:text-[18px] font-bold text-gray-900">{INR(price)}</span>
+        <div className="mt-1 flex items-baseline gap-1.5">
+          <span className="text-[14px] md:text-[18px] font-bold text-gray-900">{INR(price)}</span>
           {hasDiscount && (
-            <span className="text-[11px] text-gray-400 line-through">{INR(originalPrice)}</span>
+            <span className="text-[10px] md:text-[11px] text-gray-400 line-through">{INR(originalPrice)}</span>
           )}
         </div>
 
         {/* Colors */}
         {colors.length > 0 && (
-          <div className="mt-3">
-            <span className="text-[9px] font-bold tracking-[0.15em] text-gray-400 uppercase block mb-1.5">Colors</span>
-            <div className="flex items-center gap-1.5">
-              {colors.slice(0, 6).map((c: { name: string; hex: string }, i: number) => (
+          <div className="mt-2 md:mt-3">
+            <span className="text-[8px] md:text-[9px] font-bold tracking-[0.15em] text-gray-400 uppercase block mb-1">Colors</span>
+            <div className="flex items-center gap-1">
+              {colors.slice(0, 5).map((c: { name: string; hex: string }, i: number) => (
                 <span
                   key={i}
-                  className="w-5 h-5 rounded-full border-2 border-white shadow-sm ring-1 ring-gray-200 hover:ring-[#f57bb4] transition-all cursor-pointer"
+                  className="w-4 h-4 md:w-5 md:h-5 rounded-full border-2 border-white shadow-sm ring-1 ring-gray-200 hover:ring-[#f57bb4] transition-all cursor-pointer"
                   style={{ backgroundColor: c.hex }}
                   title={c.name}
                 />
               ))}
-              {colors.length > 6 && (
-                <span className="text-[9px] text-gray-400 font-medium ml-0.5">+{colors.length - 6}</span>
+              {colors.length > 5 && (
+                <span className="text-[8px] text-gray-400 font-medium ml-0.5">+{colors.length - 5}</span>
               )}
             </div>
           </div>
@@ -408,14 +405,14 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
 
         {/* Sizes */}
         {sizes.length > 0 && (
-          <div className="mt-3">
-            <span className="text-[9px] font-bold tracking-[0.15em] text-gray-400 uppercase block mb-1.5">Sizes</span>
-            <div className="flex flex-wrap gap-1.5">
+          <div className="mt-2 md:mt-3">
+            <span className="text-[8px] md:text-[9px] font-bold tracking-[0.15em] text-gray-400 uppercase block mb-1">Sizes</span>
+            <div className="flex flex-wrap gap-1">
               {sizes.map((s) => (
                 <button
                   key={s}
                   onClick={(e) => { e.preventDefault(); setSelectedSize(selectedSize === s ? null : s); }}
-                  className={`min-w-[36px] h-[30px] px-2 text-[10px] md:text-[11px] font-semibold rounded-md border transition-all duration-200 ${
+                  className={`min-w-[28px] md:min-w-[36px] h-[24px] md:h-[30px] px-1.5 md:px-2 text-[9px] md:text-[11px] font-semibold rounded border transition-all duration-200 ${
                     selectedSize === s
                       ? "bg-[#f57bb4] text-white border-[#f57bb4] shadow-sm"
                       : "bg-white text-gray-600 border-gray-200 hover:border-[#f57bb4] hover:text-[#f57bb4]"
@@ -429,19 +426,19 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
         )}
 
         {/* Action buttons */}
-        <div className="mt-4 flex gap-2">
+        <div className="mt-2.5 md:mt-4 flex gap-1.5 md:gap-2">
           <button
             onClick={handleAddToCart}
-            className="flex-1 flex items-center justify-center gap-1.5 bg-white border-2 border-[#f57bb4] text-[#f57bb4] text-[10px] md:text-[11px] font-bold uppercase tracking-wider py-2.5 rounded-lg hover:bg-pink-50 active:scale-[0.97] transition-all duration-200"
+            className="flex-1 flex items-center justify-center gap-1 bg-white border border-[#f57bb4] md:border-2 text-[#f57bb4] text-[9px] md:text-[11px] font-bold uppercase tracking-wider py-2 md:py-2.5 rounded-md md:rounded-lg hover:bg-pink-50 active:scale-[0.97] transition-all duration-200"
           >
-            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-3 h-3 md:w-3.5 md:h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
             </svg>
-            Add to Cart
+            <span className="hidden sm:inline">Add to </span>Cart
           </button>
           <button
             onClick={handleBuyNow}
-            className="flex-1 flex items-center justify-center bg-[#f57bb4] text-white text-[10px] md:text-[11px] font-bold uppercase tracking-wider py-2.5 rounded-lg hover:bg-[#d35a9a] active:scale-[0.97] transition-all duration-200 shadow-sm hover:shadow-md"
+            className="flex-1 flex items-center justify-center bg-[#f57bb4] text-white text-[9px] md:text-[11px] font-bold uppercase tracking-wider py-2 md:py-2.5 rounded-md md:rounded-lg hover:bg-[#d35a9a] active:scale-[0.97] transition-all duration-200 shadow-sm hover:shadow-md"
           >
             Buy Now
           </button>
