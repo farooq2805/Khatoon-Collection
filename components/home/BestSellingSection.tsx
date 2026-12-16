@@ -10,17 +10,22 @@ import { useCart } from "@/context/CartContext";
 
 const API_BASE = "https://api.khatooncollection.in/api";
 
-type Variant = {
+type SizeVariant = {
   id: number;
+  size: string;
   weight: string | null;
-  size: string | null;
-  color: string | null;
-  colorHex: string | null;
   price: number;
   discountPrice: number | null;
   effectivePrice: number;
   stockQuantity: number;
   sku: string;
+};
+
+type ColorGroup = {
+  color: string;
+  colorHex: string | null;
+  colorImageUrl: string | null;
+  sizes: SizeVariant[];
 };
 
 type Product = {
@@ -32,10 +37,34 @@ type Product = {
   createdAt?: string;
   price: number;
   discountPrice: number | null;
-  category?: string;
+  category?: { id: number; name: string; slug: string } | string;
   productType?: string;
-  variants: Variant[];
+  colors?: ColorGroup[];
+  colorSiblings?: any[];
+  variants?: any[];
 };
+
+const COLOR_MAP: Record<string, string> = {
+  red: "#dc2626", wine: "#722f37", maroon: "#800000", burgundy: "#800020",
+  rose: "#e11d48", pink: "#ec4899", peach: "#fdb899", coral: "#ff6f61",
+  orange: "#f97316", mustard: "#e3a857", yellow: "#eab308", gold: "#d4a017",
+  green: "#16a34a", olive: "#6b8e23", teal: "#0d9488", mint: "#98ff98",
+  blue: "#2563eb", navy: "#1e3a5f", royal: "#1e40af", sky: "#0ea5e9",
+  purple: "#9333ea", plum: "#8b2252", lavender: "#b57edc", violet: "#7c3aed",
+  black: "#1a1a1a", white: "#f8f8f8", cream: "#fffdd0", ivory: "#fffff0",
+  beige: "#f5f0dc", grey: "#6b7280", gray: "#6b7280", silver: "#c0c0c0",
+  brown: "#7c5c3c", tan: "#d2b48c", rust: "#b7410e", copper: "#b87333",
+  magenta: "#c850c0", deep: "#1a1a2e",
+};
+
+function resolveColorHex(color: string, hex: string | null): string {
+  if (hex) return hex;
+  const lower = color.toLowerCase();
+  for (const [key, val] of Object.entries(COLOR_MAP)) {
+    if (lower.includes(key)) return val;
+  }
+  return "#b0b0b0";
+}
 
 const INR = (n: number) =>
   new Intl.NumberFormat("en-IN", {
@@ -60,42 +89,78 @@ function pickMainImage(p: Product) {
 }
 
 function getBestPrice(p: Product) {
-  const v = p.variants?.[0];
-  if (v) return Number(v.effectivePrice ?? v.discountPrice ?? v.price);
+  if (p.colors?.length) {
+    const firstSize = p.colors[0]?.sizes?.[0];
+    if (firstSize) return Number(firstSize.effectivePrice ?? firstSize.discountPrice ?? firstSize.price);
+  }
   return Number(p.discountPrice ?? p.price);
 }
 
-function getSizes(p: Product): string[] {
-  if (!p.variants?.length) return [];
-  const sizes = p.variants
-    .filter((v) => v.size && v.stockQuantity > 0)
-    .map((v) => v.size as string);
-  return [...new Set(sizes)];
+function getOriginalPrice(p: Product) {
+  if (p.colors?.length) {
+    const firstSize = p.colors[0]?.sizes?.[0];
+    if (firstSize) return Number(firstSize.price);
+  }
+  return Number(p.price);
 }
 
-function getColors(p: Product): { hex: string; name: string }[] {
-  if (!p.variants?.length) return [];
-  const seen = new Set<string>();
-  const out: { hex: string; name: string }[] = [];
-  for (const v of p.variants) {
-    if (v.colorHex && !seen.has(v.colorHex)) {
-      seen.add(v.colorHex);
-      out.push({ hex: v.colorHex, name: v.color || "" });
+function getAllSizes(p: Product): string[] {
+  if (!p.colors?.length) return [];
+  const sizes = new Set<string>();
+  for (const c of p.colors) {
+    for (const s of c.sizes) {
+      if (s.size && s.stockQuantity > 0) sizes.add(s.size);
     }
   }
-  return out;
+  return [...sizes];
+}
+
+function getColorList(p: Product): { name: string; hex: string }[] {
+  if (!p.colors?.length) return [];
+  return p.colors.map((c) => ({
+    name: c.color,
+    hex: resolveColorHex(c.color, c.colorHex),
+  }));
 }
 
 function getSku(p: Product): string {
-  const v = p.variants?.[0];
-  if (v?.sku) return v.sku;
+  if (p.colors?.length) {
+    const firstSku = p.colors[0]?.sizes?.[0]?.sku;
+    if (firstSku) {
+      const parts = firstSku.split("-");
+      return parts.length > 2 ? `KC-${parts.slice(0, 2).join("-")}` : `KC-${p.id}`;
+    }
+  }
   return `KC-${p.id}`;
 }
 
 function getCategoryLabel(p: Product): string {
+  if (p.category && typeof p.category === "object" && p.category.name) return p.category.name;
+  if (typeof p.category === "string") return p.category;
   if (p.productType) return p.productType;
-  if (p.category) return p.category;
   return "Ethnic Wear";
+}
+
+function findVariantId(p: Product, selectedSize: string | null, selectedColor: string | null): SizeVariant | null {
+  if (!p.colors?.length) return null;
+  if (selectedColor && selectedSize) {
+    const colorGroup = p.colors.find((c) => c.color === selectedColor);
+    if (colorGroup) {
+      const sv = colorGroup.sizes.find((s) => s.size === selectedSize && s.stockQuantity > 0);
+      if (sv) return sv;
+    }
+  }
+  if (selectedSize) {
+    for (const c of p.colors) {
+      const sv = c.sizes.find((s) => s.size === selectedSize && s.stockQuantity > 0);
+      if (sv) return sv;
+    }
+  }
+  if (selectedColor) {
+    const colorGroup = p.colors.find((c) => c.color === selectedColor);
+    if (colorGroup?.sizes?.[0]) return colorGroup.sizes[0];
+  }
+  return p.colors[0]?.sizes?.[0] || null;
 }
 
 export default function BestSellingSection({ initialData }: { initialData?: Product[] }) {
@@ -200,16 +265,14 @@ export default function BestSellingSection({ initialData }: { initialData?: Prod
 function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p: Product) => void }) {
   const img = pickMainImage(product);
   const price = getBestPrice(product);
-  const originalPrice = Number(product.price);
-  const hasDiscount = product.discountPrice && product.discountPrice < product.price;
+  const originalPrice = getOriginalPrice(product);
+  const hasDiscount = price < originalPrice;
   const discountPercent = hasDiscount
-    ? Math.round(((originalPrice - Number(product.discountPrice)) / originalPrice) * 100)
+    ? Math.round(((originalPrice - price) / originalPrice) * 100)
     : 0;
 
-  const siblings = (productGroups as Record<string, any>)[String(product.id)] || [];
-  const variantColors = getColors(product);
-  const colors = variantColors.length > 0 ? variantColors : siblings.slice(0, 6).map((s: any) => ({ hex: s.hex || "#ccc", name: s.color || "" }));
-  const sizes = getSizes(product);
+  const colors = getColorList(product);
+  const sizes = getAllSizes(product);
   const sku = getSku(product);
   const category = getCategoryLabel(product);
   const [wishlist, setWishlist] = useState(false);
@@ -224,9 +287,7 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
       onQuickBuy(product);
       return;
     }
-    const variant = selectedSize
-      ? product.variants.find((v) => v.size === selectedSize)
-      : product.variants[0];
+    const variant = findVariantId(product, selectedSize, null);
     if (!variant) {
       router.push(`/products/${product.slug}`);
       return;
@@ -237,7 +298,7 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
       price: variant.effectivePrice ?? variant.discountPrice ?? variant.price,
       mrp: variant.price,
       imageUrl: img,
-      variant: { size: variant.size || undefined, color: variant.color || undefined },
+      variant: { size: variant.size || undefined },
     });
     setMiniCartOpen(true);
   }, [selectedSize, sizes, product, addToCart, setMiniCartOpen, img, onQuickBuy, router]);
@@ -249,9 +310,7 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
       onQuickBuy(product);
       return;
     }
-    const variant = selectedSize
-      ? product.variants.find((v) => v.size === selectedSize)
-      : product.variants[0];
+    const variant = findVariantId(product, selectedSize, null);
     if (!variant) {
       router.push(`/products/${product.slug}`);
       return;
@@ -262,7 +321,7 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
       price: variant.effectivePrice ?? variant.discountPrice ?? variant.price,
       mrp: variant.price,
       imageUrl: img,
-      variant: { size: variant.size || undefined, color: variant.color || undefined },
+      variant: { size: variant.size || undefined },
     });
     router.push("/checkout");
   }, [selectedSize, sizes, product, addToCart, img, onQuickBuy, router]);
@@ -286,7 +345,7 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setWishlist(!wishlist); }}
             className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:shadow-md transition-all duration-300 z-10"
           >
-            <svg className={`w-4.5 h-4.5 transition-colors duration-300 ${wishlist ? "text-red-500 fill-red-500" : "text-gray-400"}`} viewBox="0 0 24 24" fill={wishlist ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2}>
+            <svg className={`w-[18px] h-[18px] transition-colors duration-300 ${wishlist ? "text-red-500 fill-red-500" : "text-gray-400"}`} viewBox="0 0 24 24" fill={wishlist ? "currentColor" : "none"} stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
           </button>
@@ -307,7 +366,7 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
           <span className="text-[9px] md:text-[10px] font-semibold tracking-[0.1em] text-gray-400 uppercase truncate">
             {category}
           </span>
-          <span className="text-[9px] md:text-[10px] font-bold tracking-wider text-[#f57bb4] bg-[#f57bb4]/8 px-2 py-0.5 rounded-full whitespace-nowrap">
+          <span className="text-[9px] md:text-[10px] font-bold tracking-wider text-[#f57bb4] bg-pink-50 px-2 py-0.5 rounded-full whitespace-nowrap">
             {sku}
           </span>
         </div>
@@ -332,7 +391,7 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
           <div className="mt-3">
             <span className="text-[9px] font-bold tracking-[0.15em] text-gray-400 uppercase block mb-1.5">Colors</span>
             <div className="flex items-center gap-1.5">
-              {colors.slice(0, 6).map((c, i) => (
+              {colors.slice(0, 6).map((c: { name: string; hex: string }, i: number) => (
                 <span
                   key={i}
                   className="w-5 h-5 rounded-full border-2 border-white shadow-sm ring-1 ring-gray-200 hover:ring-[#f57bb4] transition-all cursor-pointer"
@@ -373,7 +432,7 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
         <div className="mt-4 flex gap-2">
           <button
             onClick={handleAddToCart}
-            className="flex-1 flex items-center justify-center gap-1.5 bg-white border-2 border-[#f57bb4] text-[#f57bb4] text-[10px] md:text-[11px] font-bold uppercase tracking-wider py-2.5 rounded-lg hover:bg-[#f57bb4]/5 active:scale-[0.97] transition-all duration-200"
+            className="flex-1 flex items-center justify-center gap-1.5 bg-white border-2 border-[#f57bb4] text-[#f57bb4] text-[10px] md:text-[11px] font-bold uppercase tracking-wider py-2.5 rounded-lg hover:bg-pink-50 active:scale-[0.97] transition-all duration-200"
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
@@ -395,12 +454,12 @@ function ProductCard({ product, onQuickBuy }: { product: Product; onQuickBuy: (p
 function QuickBuySidebar({ product, onClose }: { product: Product; onClose: () => void }) {
   const img = pickMainImage(product);
   const price = getBestPrice(product);
-  const originalPrice = Number(product.price);
-  const hasDiscount = product.discountPrice && product.discountPrice < product.price;
-  const sizes = getSizes(product);
-  const colors = getColors(product);
+  const originalPrice = getOriginalPrice(product);
+  const hasDiscount = price < originalPrice;
+  const sizes = getAllSizes(product);
+  const colors = getColorList(product);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [selectedColor, setSelectedColor] = useState<string | null>(colors[0]?.name || null);
   const [adding, setAdding] = useState(false);
   const { addToCart } = useCart();
   const router = useRouter();
@@ -410,18 +469,9 @@ function QuickBuySidebar({ product, onClose }: { product: Product; onClose: () =
     return () => { document.body.style.overflow = ""; };
   }, []);
 
-  const getVariant = useCallback(() => {
-    if (selectedSize && selectedColor) {
-      return product.variants.find((v) => v.size === selectedSize && v.colorHex === selectedColor);
-    }
-    if (selectedSize) return product.variants.find((v) => v.size === selectedSize);
-    if (selectedColor) return product.variants.find((v) => v.colorHex === selectedColor);
-    return product.variants[0];
-  }, [selectedSize, selectedColor, product]);
-
   const handleAdd = useCallback(async (goCheckout: boolean) => {
     if (sizes.length > 0 && !selectedSize) return;
-    const variant = getVariant();
+    const variant = findVariantId(product, selectedSize, selectedColor);
     if (!variant) return;
     setAdding(true);
     try {
@@ -431,14 +481,14 @@ function QuickBuySidebar({ product, onClose }: { product: Product; onClose: () =
         price: variant.effectivePrice ?? variant.discountPrice ?? variant.price,
         mrp: variant.price,
         imageUrl: img,
-        variant: { size: variant.size || undefined, color: variant.color || undefined },
+        variant: { size: variant.size || undefined, color: selectedColor || undefined },
       });
       onClose();
       if (goCheckout) router.push("/checkout");
     } finally {
       setAdding(false);
     }
-  }, [selectedSize, sizes, getVariant, addToCart, product, img, onClose, router]);
+  }, [selectedSize, selectedColor, sizes, product, addToCart, img, onClose, router]);
 
   return (
     <div className="fixed inset-0 z-[999] flex">
@@ -475,7 +525,7 @@ function QuickBuySidebar({ product, onClose }: { product: Product; onClose: () =
                   <span className="text-[13px] text-gray-400 line-through">{INR(originalPrice)}</span>
                 )}
               </div>
-              <span className="text-[10px] font-medium text-[#f57bb4] bg-[#f57bb4]/8 px-2 py-0.5 rounded-full mt-2 inline-block">{getSku(product)}</span>
+              <span className="text-[10px] font-medium text-[#f57bb4] bg-pink-50 px-2 py-0.5 rounded-full mt-2 inline-block">{getSku(product)}</span>
             </div>
           </div>
 
@@ -483,15 +533,15 @@ function QuickBuySidebar({ product, onClose }: { product: Product; onClose: () =
           {colors.length > 0 && (
             <div className="mt-6">
               <span className="text-[11px] font-bold tracking-[0.15em] text-gray-500 uppercase block mb-3">
-                Select Color {selectedColor && <span className="text-[#f57bb4] normal-case tracking-normal font-medium">— {colors.find(c => c.hex === selectedColor)?.name}</span>}
+                Select Color {selectedColor && <span className="text-[#f57bb4] normal-case tracking-normal font-medium">— {selectedColor}</span>}
               </span>
               <div className="flex flex-wrap gap-2.5">
                 {colors.map((c, i) => (
                   <button
                     key={i}
-                    onClick={() => setSelectedColor(selectedColor === c.hex ? null : c.hex)}
+                    onClick={() => setSelectedColor(selectedColor === c.name ? null : c.name)}
                     className={`w-9 h-9 rounded-full border-2 transition-all duration-200 ${
-                      selectedColor === c.hex ? "border-[#f57bb4] ring-2 ring-[#f57bb4]/30 scale-110" : "border-gray-200 hover:border-gray-400"
+                      selectedColor === c.name ? "border-[#f57bb4] ring-2 ring-pink-200 scale-110" : "border-gray-200 hover:border-gray-400"
                     }`}
                     style={{ backgroundColor: c.hex }}
                     title={c.name}
@@ -531,7 +581,7 @@ function QuickBuySidebar({ product, onClose }: { product: Product; onClose: () =
           <button
             onClick={() => handleAdd(false)}
             disabled={adding || (sizes.length > 0 && !selectedSize)}
-            className="w-full flex items-center justify-center gap-2 border-2 border-[#f57bb4] text-[#f57bb4] text-[13px] font-bold uppercase tracking-wider py-3.5 rounded-xl hover:bg-[#f57bb4]/5 active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 border-2 border-[#f57bb4] text-[#f57bb4] text-[13px] font-bold uppercase tracking-wider py-3.5 rounded-xl hover:bg-pink-50 active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
