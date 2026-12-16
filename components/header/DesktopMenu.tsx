@@ -4,92 +4,89 @@ import Link from "next/link";
 import { FiChevronDown } from "react-icons/fi";
 import { useCatalogMenu } from "./CatalogMenuProvider";
 
-export default function DesktopMenu() {
+export default function DesktopMenu({ isTransparent = false }: { isTransparent?: boolean }) {
   const { menu } = useCatalogMenu();
 
-  // ✅ old static links (as before)
-  const staticLinks = [
+  const navLinks = [
     { label: "Home", href: "/" },
-    { label: "Shop", href: "/products" },
     { label: "New Arrivals", href: "/products?sort=newest" },
-    { label: "Best Sellers", href: "/products?sort=bestselling" },
   ];
 
-  const extraLinks = [
+  const endLinks = [
+    { label: "Best Sellers", href: "/products?sort=bestselling" },
     { label: "Clearance", href: "/products?sort=clearance" },
-    { label: "About Us", href: "/about" },
-    { label: "Contact Us", href: "/contact" },
-    { label: "Track Order", href: "/account" },
   ];
+
+  const textClass = isTransparent
+    ? "text-white/90 hover:text-white"
+    : "text-black/70 hover:text-black";
 
   return (
-    <nav className="bg-white">
-      <div className="mx-auto max-w-[1400px] px-1">
-        <ul className="flex items-center justify-center gap-2 py-2">
-          {/* ✅ Static links first */}
-          {staticLinks.map((l) => (
-            <li key={l.href}>
-              <Link
-                href={l.href}
-                className="capitalize menu-item text-[16px] text-black/70 hover:text-black"
-              >
-                {l.label}
-              </Link>
-            </li>
-          ))}
+    <nav className="hidden lg:flex items-center gap-0.5">
+      {navLinks.map((l) => (
+        <Link
+          key={l.href}
+          href={l.href}
+          className={`relative px-3 py-2 text-[13px] font-medium tracking-[0.1em] uppercase transition-colors duration-200 ${textClass}`}
+        >
+          {l.label}
+        </Link>
+      ))}
 
-          {/* ✅ API categories only */}
-          {menu.map((cat) => {
-            const hasChildren = !!cat.children?.length;
+      {/* Shop by Category dropdown */}
+      <div className="relative group">
+        <Link
+          href="/products"
+          className={`relative px-3 py-2 text-[13px] font-medium tracking-[0.1em] uppercase transition-colors duration-200 inline-flex items-center gap-1 ${textClass}`}
+        >
+          Shop by Category
+          <FiChevronDown className="text-[11px] transition-transform group-hover:rotate-180" />
+        </Link>
 
-            return (
-              <li key={cat.label} className="relative group">
-                <Link
-                  href={cat.href || "/products"}
-                  className="capitalize menu-item text-[16px] text-black/70 hover:text-black inline-flex items-center gap-1"
-                >
-                  <span className="capitalize">{cat.label}</span>
-                  {hasChildren && <FiChevronDown className="text-[14px]" />}
-                </Link>
+        <div className="absolute left-0 top-full h-3 w-full" />
 
-                {/* hover bridge */}
-                {hasChildren && (
-                  <div className="absolute left-0 top-full h-2 w-full" />
-                )}
-
-                {/* dropdown */}
-                {hasChildren && (
-                  <div className="absolute left-1/2 top-full z-50 hidden -translate-x-1/2 group-hover:block w-[260px] bg-white border border-black/10 shadow-lg rounded-md overflow-hidden">
-                    {cat.children!.map((c) => (
-                      <Link
-                        key={c.href}
-                        href={c.href}
-                        className="block px-4 menu-item py-3 text-[16px] text-black/80 hover:bg-black/5 capitalize"
-                      >
-                        {c.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-
-          {/* ✅ extra links at end */}
-          {extraLinks.map((l) => (
-            <li key={l.label}>
-              <Link
-                href={l.href}
-                className="capitalize menu-item text-[16px] text-black/70 hover:text-black"
-              >
-                {l.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="absolute left-1/2 top-[calc(100%+8px)] z-50 hidden -translate-x-1/2 group-hover:block w-[280px] bg-white shadow-2xl rounded-lg overflow-hidden border border-black/5">
+          <div className="py-2">
+            {menu.map((cat) => {
+              const hasChildren = !!cat.children?.length;
+              return (
+                <div key={cat.label}>
+                  <Link
+                    href={cat.href || "/products"}
+                    className="flex items-center justify-between px-5 py-3 text-[13px] text-black/80 hover:bg-[#f57bb4]/5 hover:text-[#f57bb4] capitalize font-medium transition-colors"
+                  >
+                    {cat.label}
+                    {hasChildren && <FiChevronDown className="text-[10px] -rotate-90" />}
+                  </Link>
+                  {hasChildren && (
+                    <div className="border-t border-black/5">
+                      {cat.children!.map((c) => (
+                        <Link
+                          key={c.href}
+                          href={c.href}
+                          className="block px-8 py-2.5 text-[12px] text-black/50 hover:text-[#f57bb4] hover:bg-[#f57bb4]/5 capitalize transition-colors"
+                        >
+                          {c.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
-      <div className="h-px bg-black/10" />
+      {endLinks.map((l) => (
+        <Link
+          key={l.label}
+          href={l.href}
+          className={`relative px-3 py-2 text-[13px] font-medium tracking-[0.1em] uppercase transition-colors duration-200 ${textClass}`}
+        >
+          {l.label}
+        </Link>
+      ))}
     </nav>
   );
 }

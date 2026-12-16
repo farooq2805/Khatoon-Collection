@@ -8,25 +8,18 @@ import DesktopMenu from "./DesktopMenu";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import { useCart } from "@/context/CartContext";
 
-function pad2(n: number) {
-  const s = String(n);
-  return s.length === 1 ? `0${s}` : s;
-}
-
 export default function HeaderDesktop() {
-  const [sticky, setSticky] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
+  const isHome = pathname === "/";
 
   const { cartCount } = useCart();
-
   const [q, setQ] = useState("");
-  const [isBeforeEid, setIsBeforeEid] = useState(true);
 
-  // ✅ Local auth state (desktop header will react instantly)
   const [token, setToken] = useState<string | null>(null);
   const [lsUsername, setLsUsername] = useState<string | null>(null);
-
 
   const syncAuth = () => {
     if (typeof window === "undefined") return;
@@ -36,24 +29,16 @@ export default function HeaderDesktop() {
     setLsUsername(u && u.trim() ? u : null);
   };
 
-
-
-  // ✅ Keep auth in sync
   useEffect(() => {
     syncAuth();
-
     const onAuthChanged = () => syncAuth();
-
     const onStorage = (e: StorageEvent) => {
       if (e.key === "token" || e.key === "username") syncAuth();
     };
-
     const onFocus = () => syncAuth();
-
     window.addEventListener("auth-changed", onAuthChanged as EventListener);
     window.addEventListener("storage", onStorage);
     window.addEventListener("focus", onFocus);
-
     return () => {
       window.removeEventListener("auth-changed", onAuthChanged as EventListener);
       window.removeEventListener("storage", onStorage);
@@ -61,11 +46,7 @@ export default function HeaderDesktop() {
     };
   }, []);
 
-  // ✅ Also sync on route change (login redirect back to checkout, etc.)
-  useEffect(() => {
-    syncAuth();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  useEffect(() => { syncAuth(); }, [pathname]);
 
   const logout = () => {
     localStorage.removeItem("token");
@@ -74,158 +55,150 @@ export default function HeaderDesktop() {
     router.push("/");
   };
 
-  // Dynamic Eid booking offer check (runs once on client load)
   useEffect(() => {
-    const eidDate = new Date("2026-05-29T23:59:59+05:30");
-    setIsBeforeEid(new Date() < eidDate);
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setSticky(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 60);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-
-
-
-  // ✅ Search should only go to /products (no real search)
   const goProducts = (text?: string) => {
     const query = (text ?? q).trim();
     router.push(query ? `/products?q=${encodeURIComponent(query)}` : "/products");
+    setSearchOpen(false);
+    setQ("");
   };
 
   const [hydrated, setHydrated] = useState(false);
+  useEffect(() => { setHydrated(true); }, []);
 
-useEffect(() => {
-  setHydrated(true);
-}, []);
+  const isTransparent = isHome && !scrolled;
 
   return (
     <header
-      className={`hidden lg:block w-full sticky top-0 z-50 bg-white ${
-        sticky ? "shadow-md" : "shadow-sm"
+      className={`hidden lg:block w-full sticky top-0 z-50 transition-all duration-300 ${
+        isTransparent ? "" : "bg-white shadow-md"
       }`}
+      style={isTransparent ? { background: "transparent" } : undefined}
     >
-      {/* SCROLLING ANNOUNCEMENT MARQUEE */}
       <AnnouncementBar />
 
-      {/* ROW 2: SEARCH + LOGO + ICONS */}
-      <div className="border-b border-black/10">
-        <div className="mx-auto max-w-[1400px] px-6 py-0">
-          <div className="grid grid-cols-3 items-center">
-            {/* Search (left) */}
-            <div className="flex items-center">
-              <div className="relative w-full max-w-[300px]">
-                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-black/60" />
-                <input
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      goProducts();
-                    }
-                  }}
-                  placeholder="Search"
-                  className="
-                    w-full h-11 rounded-md
-                    bg-[#f3f3f3]
-                    border border-black/10
-                    pl-10 pr-10
-                    text-[14px]
-                    outline-none
-                    focus:ring-2 focus:ring-black/10
-                  "
-                />
-                {q.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setQ("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-black/60 hover:text-black"
-                    aria-label="Clear"
-                  >
-                    <FiX className="text-[18px]" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Logo (center) */}
-            <div className="flex justify-center">
+      <div className={`transition-all duration-300 ${isTransparent ? "" : "border-b border-black/5"}`}>
+        <div className="mx-auto max-w-[1440px] px-8">
+          <div className="flex items-center justify-between h-[72px]">
+            {/* Logo (left) */}
+            <div className="flex-shrink-0 w-[200px]">
               <Link href="/" className="inline-flex items-center">
                 <img
                   src="/logo.svg?v=2"
                   alt="Khatoon Collection"
-                  className="h-[126px] w-auto object-contain"
+                  className={`h-[55px] w-auto object-contain transition-all duration-300 ${
+                    isTransparent ? "brightness-0 invert" : ""
+                  }`}
                   draggable={false}
                   loading="eager"
                 />
               </Link>
             </div>
 
+            {/* Nav (center) */}
+            <DesktopMenu isTransparent={isTransparent} />
+
             {/* Icons (right) */}
-            <div className="flex justify-end items-center gap-6 text-black">
-              {/* Cart */}
-              <Link
-                href="/cart"
-                className="relative hover:opacity-80"
-                aria-label="Cart"
+            <div className={`flex-shrink-0 w-[200px] flex justify-end items-center gap-5 transition-colors duration-300 ${
+              isTransparent ? "text-white" : "text-black"
+            }`}>
+              <button
+                onClick={() => setSearchOpen(!searchOpen)}
+                className="hover:opacity-70 transition-opacity"
+                aria-label="Search"
               >
-                <FiShoppingCart className="text-[22px]" />
-                {hydrated && cartCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-black text-white text-[11px] font-semibold rounded-full w-5 h-5 flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                )}
-              </Link>
+                <FiSearch className="text-[20px]" />
+              </button>
 
-              {/* Auth area */}
               {!token ? (
-                <div className="flex items-center gap-3">
-                  <Link
-                    href={`/login?next=${encodeURIComponent(
-                      pathname || "/"
-                    )}`}
-                    className="flex items-center gap-2 hover:opacity-80"
-                  >
-                    <FiUser className="text-[20px]" />
-                    <span>Login</span>
-                  </Link>
-
-                  <Link
-                    href="/register"
-                    className="px-3 py-1 rounded border border-black/10 bg-white hover:bg-black/5"
-                  >
-                    Register
-                  </Link>
-                </div>
+                <Link
+                  href={`/login?next=${encodeURIComponent(pathname || "/")}`}
+                  className="hover:opacity-70 transition-opacity"
+                  aria-label="Login"
+                >
+                  <FiUser className="text-[20px]" />
+                </Link>
               ) : (
                 <div className="flex items-center gap-3">
                   <button
-                    type="button"
                     onClick={() => router.push("/account")}
-                    className="text-sm hover:underline hover:opacity-80"
+                    className="hover:opacity-70 transition-opacity"
+                    aria-label="My Account"
                   >
-                    Hi, <b>{lsUsername || "User"}</b>
+                    <FiUser className="text-[20px]" />
                   </button>
-
                   <button
                     onClick={logout}
-                    className="px-3 py-1 rounded border border-black/10 bg-white hover:bg-black/5"
+                    className={`text-[11px] tracking-wider uppercase hover:opacity-70 transition-opacity ${
+                      isTransparent ? "text-white/80" : "text-black/60"
+                    }`}
                   >
                     Logout
                   </button>
                 </div>
               )}
+
+              <Link
+                href="/cart"
+                className="relative hover:opacity-70 transition-opacity"
+                aria-label="Cart"
+              >
+                <FiShoppingCart className="text-[20px]" />
+                {hydrated && cartCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-[#f57bb4] text-white text-[10px] font-bold rounded-full w-[18px] h-[18px] flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ROW 3: MENU */}
-      <DesktopMenu />
+      {/* Search overlay */}
+      {searchOpen && (
+        <div className={`transition-all duration-300 ${
+          isTransparent
+            ? "bg-black/30 backdrop-blur-md border-t border-white/10"
+            : "bg-white border-t border-gray-100"
+        }`}>
+          <div className="mx-auto max-w-[600px] px-6 py-4">
+            <div className="relative">
+              <FiSearch className={`absolute left-4 top-1/2 -translate-y-1/2 ${
+                isTransparent ? "text-white/50" : "text-black/40"
+              }`} />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") { e.preventDefault(); goProducts(); }
+                }}
+                placeholder="Search products..."
+                className={`w-full h-12 rounded-full pl-11 pr-11 text-[14px] outline-none transition-all ${
+                  isTransparent
+                    ? "bg-white/10 text-white placeholder:text-white/40 border border-white/20 focus:border-white/40"
+                    : "bg-gray-50 text-black placeholder:text-black/40 border border-gray-200 focus:border-gray-400"
+                }`}
+                autoFocus
+              />
+              <button
+                onClick={() => { setSearchOpen(false); setQ(""); }}
+                className={`absolute right-4 top-1/2 -translate-y-1/2 ${
+                  isTransparent ? "text-white/50 hover:text-white" : "text-black/40 hover:text-black"
+                }`}
+              >
+                <FiX className="text-[18px]" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
