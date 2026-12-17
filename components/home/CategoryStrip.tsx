@@ -21,6 +21,25 @@ const FALLBACK =
       font-family='Arial' font-size='32' fill='#9ca3af'>No Image</text>
   </svg>`);
 
+const PREMIUM_NAMES: Record<string, string> = {
+  "Daily Wear": "Everyday Elegance",
+  "Premium Daily wear": "Signature Daily Wear",
+  "Premium Daily Wear": "Signature Daily Wear",
+  "Mausummery Collection": "Mausummery Luxe",
+  "Premium Rayon Suit": "Rayon Elegance",
+  "Cord-set & Kaftan Collection": "Co-Ord & Kaftan Studio",
+  "Cord-Set & Kaftan": "Co-Ord & Kaftan Studio",
+  "Farshi Collection": "Royal Farshi Edit",
+  "Viral Suit": "Trending Now",
+  "Premium Branded Collection": "Designer Labels",
+  "Plus Size": "Curated Plus Size",
+  "Party Wear": "Party Wear Edit",
+};
+
+function getPremiumName(name: string): string {
+  return PREMIUM_NAMES[name] || name;
+}
+
 export default function CategoryStrip({ initialData }: { initialData?: Category[] }) {
   const [cats, setCats] = useState<Category[]>(initialData || []);
   const [loading, setLoading] = useState(!initialData);
@@ -83,7 +102,7 @@ export default function CategoryStrip({ initialData }: { initialData?: Category[
                   {/* Category label — pill style like competitor */}
                   <div className="absolute inset-x-0 bottom-0 flex justify-center pb-4">
                     <span className="bg-white/90 backdrop-blur-sm text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.15em] text-[#6B1D2F] px-4 py-2 rounded-full shadow-sm">
-                      {c.name}
+                      {getPremiumName(c.name)}
                     </span>
                   </div>
                 </Link>

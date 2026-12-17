@@ -7,13 +7,17 @@ export default function HeritageBrand() {
     <section className="w-full bg-white py-14 md:py-20 border-t border-gray-100">
       <div className="mx-auto max-w-[1200px] px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-          <div className="relative aspect-[4/5] md:aspect-square rounded-2xl overflow-hidden bg-gray-100">
-            <img
-              src="/logo.svg?v=2"
-              alt="Khatoon Collection Heritage"
-              className="w-full h-full object-contain p-12 md:p-16"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#f57bb4]/5 to-transparent" />
+          <div className="relative aspect-[4/5] md:aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-[#1a1a2e] via-[#2d1b30] to-[#4a2040]">
+            <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
+              <div className="w-16 h-[2px] bg-[#C8A45D] mb-6" />
+              <span className="text-[#C8A45D] text-[11px] tracking-[0.35em] uppercase font-medium mb-3">Est. 2020</span>
+              <h3 className="font-serif text-white text-[32px] sm:text-[40px] leading-tight tracking-wide">
+                Khatoon<br />Collection
+              </h3>
+              <div className="w-16 h-[2px] bg-[#C8A45D] mt-6 mb-6" />
+              <p className="text-white/60 text-[12px] tracking-[0.2em] uppercase">Premium Ethnic Wear</p>
+            </div>
+            <div className="absolute inset-0 border border-white/10 rounded-2xl m-4" />
           </div>
 
           <div className="text-left">
