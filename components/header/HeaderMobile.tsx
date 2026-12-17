@@ -162,18 +162,20 @@ const closeAll = () => {
   return (
     <>
       {/* ================= HEADER ================= */}
-      <header className={`lg:hidden sticky top-0 z-[70] transition-all duration-300 ${
-        isTransparent ? "" : ""
-      }`}>
-        {/* SCROLLING ANNOUNCEMENT MARQUEE */}
-        <AnnouncementBar />
+      <header className="lg:hidden sticky top-0 z-[70]">
+        {/* SCROLLING ANNOUNCEMENT MARQUEE — hides on scroll */}
+        <div className={`transition-all duration-300 overflow-hidden ${
+          scrolled ? "max-h-0 opacity-0" : "max-h-10 opacity-100"
+        }`}>
+          <AnnouncementBar />
+        </div>
 
         <div className={`transition-all duration-300 ${
           isTransparent
             ? "bg-transparent"
             : "bg-[#FEE5ED] shadow-sm border-b border-[#f57bb4]/20"
         }`}>
-          <div className={`relative flex items-center justify-between px-3 h-[64px] transition-all duration-300 ${
+          <div className={`relative flex items-center justify-between px-3 h-[52px] transition-all duration-300 ${
             isTransparent ? "bg-transparent" : "bg-[#FEE5ED]"
           }`}>
             {/* Left Column: Menu Button */}
@@ -197,7 +199,7 @@ const closeAll = () => {
               >
                 <img
                   src="/logo.svg?v=2"
-                  className={`h-[48px] w-auto block mobile-logo transition-all duration-300 ${
+                  className={`h-[38px] w-auto block mobile-logo transition-all duration-300 ${
                     isTransparent ? "brightness-0 invert" : ""
                   }`}
                   style={{ objectFit: 'contain' }}

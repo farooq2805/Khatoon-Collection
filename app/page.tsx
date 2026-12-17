@@ -1,8 +1,10 @@
 import HomeSlider from "@/components/HomeSlider";
+import ProductCodeSearch from "@/components/home/ProductCodeSearch";
 import CategoryStrip from "@/components/home/CategoryStrip";
-import NewArrivalsClearance from "@/components/home/NewArrivalsClearance";
 import BestSellingSection from "@/components/home/BestSellingSection";
+import NewArrivalsClearance from "@/components/home/NewArrivalsClearance";
 import CustomerReviews from "@/components/home/CustomerReviews";
+import HeritageBrand from "@/components/home/HeritageBrand";
 import WhatsAppVIP from "@/components/home/WhatsAppVIP";
 import { reportSystemError } from "@/utils/errorHandler";
 
@@ -46,10 +48,13 @@ export default async function HomePage() {
 
   return (
     <main>
-      {/* Hero Slider */}
+      {/* Full-screen Hero Slider */}
       <HomeSlider />
 
-      {/* Shop by Categories */}
+      {/* Product Code Search — conversion driver for returning customers */}
+      <ProductCodeSearch />
+
+      {/* Shop by Categories — visual grid */}
       <CategoryStrip initialData={categoriesData} />
 
       {/* Best Sellers */}
@@ -60,6 +65,9 @@ export default async function HomePage() {
 
       {/* Customer Reviews — Social Proof */}
       <CustomerReviews />
+
+      {/* Heritage / Brand Story */}
+      <HeritageBrand />
 
       {/* WhatsApp VIP Signup */}
       <WhatsAppVIP />

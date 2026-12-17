@@ -41,7 +41,6 @@ import { CartProvider } from "@/context/CartContext";
 import { CatalogMenuProvider } from "@/components/header/CatalogMenuProvider";
 
 import ToasterClient from "@/components/ToasterClient"; // ✅ client wrapper
-import SalesNotification from "@/components/SalesNotification"; // ✅ purchase popup wrapper
 import WhatsAppFloating from "@/components/WhatsAppFloating"; // ✅ WhatsApp chat floating widget
 
 
@@ -85,7 +84,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {/* CLIENT-ONLY */}
 
               <ToasterClient />
-              <SalesNotification />
               <WhatsAppFloating />
 
 

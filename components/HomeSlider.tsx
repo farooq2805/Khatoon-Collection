@@ -57,7 +57,7 @@ export default function HomeSlider() {
         @media (max-width: 1023px) {
           .kc-hero {
             height: 100dvh;
-            margin-top: -98px;
+            margin-top: -86px;
           }
         }
         .kc-hero .swiper,
