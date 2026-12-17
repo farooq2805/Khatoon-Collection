@@ -9,12 +9,10 @@ export default function DesktopMenu({ isTransparent = false }: { isTransparent?:
 
   const navLinks = [
     { label: "Home", href: "/" },
-    { label: "New Arrivals", href: "/products?sort=newest" },
   ];
 
   const endLinks = [
     { label: "Best Sellers", href: "/products?sort=bestselling" },
-    { label: "Clearance", href: "/products?sort=clearance" },
   ];
 
   const textClass = isTransparent

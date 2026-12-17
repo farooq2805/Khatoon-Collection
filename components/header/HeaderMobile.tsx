@@ -19,11 +19,23 @@ import { useAuth } from "@/context/AuthContext";
 import type { MenuItem } from "./menuData";
 import { useCatalogMenu } from "./CatalogMenuProvider";
 import AnnouncementBar from "@/components/AnnouncementBar";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 
 export default function HeaderMobile({ items }: { items?: MenuItem[] }) {
   const router = useRouter();
   const sp = useSearchParams();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const isTransparent = isHome && !scrolled;
 
   const { menu } = useCatalogMenu();
 
@@ -150,32 +162,44 @@ const closeAll = () => {
   return (
     <>
       {/* ================= HEADER ================= */}
-      <header className="lg:hidden sticky top-0 z-[70]">
+      <header className={`lg:hidden sticky top-0 z-[70] transition-all duration-300 ${
+        isTransparent ? "" : ""
+      }`}>
         {/* SCROLLING ANNOUNCEMENT MARQUEE */}
         <AnnouncementBar />
 
-        <div className="bg-[#FEE5ED] shadow-sm border-b border-[#f57bb4]/20">
-          <div className="relative flex items-center justify-between px-3 h-[84px] bg-[#FEE5ED]">
+        <div className={`transition-all duration-300 ${
+          isTransparent
+            ? "bg-transparent"
+            : "bg-[#FEE5ED] shadow-sm border-b border-[#f57bb4]/20"
+        }`}>
+          <div className={`relative flex items-center justify-between px-3 h-[64px] transition-all duration-300 ${
+            isTransparent ? "bg-transparent" : "bg-[#FEE5ED]"
+          }`}>
             {/* Left Column: Menu Button */}
             <div className="z-10 flex-shrink-0 flex justify-start">
               <button
                 onClick={() => setMenuOpen(true)}
-                className="h-11 w-11 flex-shrink-0 grid place-items-center text-gray-800"
+                className={`h-11 w-11 flex-shrink-0 grid place-items-center transition-colors duration-300 ${
+                  isTransparent ? "text-white" : "text-gray-800"
+                }`}
               >
                 <FiMenu className="text-2xl" />
               </button>
             </div>
 
-            {/* Absolute Centered Logo Container: perfectly centered on the screen */}
+            {/* Absolute Centered Logo Container */}
             <div className="absolute inset-0 flex justify-center items-center pointer-events-none">
-              <Link 
-                href="/" 
-                onClick={closeAll} 
+              <Link
+                href="/"
+                onClick={closeAll}
                 className="pointer-events-auto flex items-center justify-center"
               >
                 <img
                   src="/logo.svg?v=2"
-                  className="h-[68px] w-auto block mobile-logo transition-transform duration-300 hover:scale-102"
+                  className={`h-[48px] w-auto block mobile-logo transition-all duration-300 ${
+                    isTransparent ? "brightness-0 invert" : ""
+                  }`}
                   style={{ objectFit: 'contain' }}
                   alt="Khatoon Collection"
                   loading="eager"
@@ -184,21 +208,23 @@ const closeAll = () => {
             </div>
 
             {/* Right Column: Search & Cart */}
-            <div className="z-10 flex-shrink-0 flex justify-end gap-2.5 text-gray-800">
+            <div className={`z-10 flex-shrink-0 flex justify-end gap-2.5 transition-colors duration-300 ${
+              isTransparent ? "text-white" : "text-gray-800"
+            }`}>
               <button
                 onClick={() => setSearchOpen((s) => !s)}
                 className="h-11 w-11 grid place-items-center"
               >
-                <FiSearch className="text-2xl" />
+                <FiSearch className="text-xl" />
               </button>
 
               <button
                 onClick={() => setMiniCartOpen(true)}
                 className="relative h-11 w-11 grid place-items-center"
               >
-                <FiShoppingCart className="text-2xl" />
+                <FiShoppingCart className="text-xl" />
                 {cartCountSafe > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-black text-white text-[11px] w-5 h-5 rounded-full grid place-items-center">
+                  <span className="absolute -top-1 -right-1 bg-[#f57bb4] text-white text-[10px] w-[18px] h-[18px] rounded-full grid place-items-center font-bold">
                     {cartCountSafe}
                   </span>
                 )}
@@ -209,7 +235,11 @@ const closeAll = () => {
 
         {/* MOBILE SEARCH BAR DROPDOWN */}
         {searchOpen && (
-          <div className="bg-[#FEE5ED] px-4 py-3 border-b border-[#f57bb4]/20">
+          <div className={`px-4 py-3 border-b transition-all duration-300 ${
+            isTransparent
+              ? "bg-black/30 backdrop-blur-md border-white/10"
+              : "bg-[#FEE5ED] border-[#f57bb4]/20"
+          }`}>
             <div className="relative w-full">
               <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-black/60" />
               <input
