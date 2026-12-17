@@ -127,11 +127,12 @@ function getSku(p: Product): string {
   if (p.colors?.length) {
     const firstSku = p.colors[0]?.sizes?.[0]?.sku;
     if (firstSku) {
-      const parts = firstSku.split("-");
-      return parts.length > 2 ? `KC-${parts.slice(0, 2).join("-")}` : `KC-${p.id}`;
+      const digits = firstSku.replace(/\D/g, "");
+      if (digits.length >= 4) return digits.slice(-4);
+      if (digits.length > 0) return digits.padStart(4, "0");
     }
   }
-  return `KC-${p.id}`;
+  return String(p.id).slice(-4).padStart(4, "0");
 }
 
 function getCategoryLabel(p: Product): string {

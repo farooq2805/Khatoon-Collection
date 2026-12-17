@@ -24,7 +24,7 @@ export default function ProductCodeSearch() {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-            placeholder="Enter Product Code (e.g. KC-1024)"
+            placeholder="Enter Product Code (e.g. 1024)"
             className="flex-1 h-12 bg-transparent text-sm text-gray-800 placeholder-gray-400 outline-none"
           />
           <button
