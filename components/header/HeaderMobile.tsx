@@ -190,8 +190,10 @@ const closeAll = () => {
               </button>
             </div>
 
-            {/* Absolute Centered Logo Container */}
-            <div className="absolute inset-0 flex justify-center items-center pointer-events-none">
+            {/* Absolute Centered Logo Container — hidden when transparent since hero has branding */}
+            <div className={`absolute inset-0 flex justify-center items-center pointer-events-none transition-all duration-300 ${
+              isTransparent ? "opacity-0" : "opacity-100"
+            }`}>
               <Link
                 href="/"
                 onClick={closeAll}
@@ -199,9 +201,7 @@ const closeAll = () => {
               >
                 <img
                   src="/logo.svg?v=2"
-                  className={`h-[30px] w-auto block mobile-logo transition-all duration-300 ${
-                    isTransparent ? "brightness-0 invert" : ""
-                  }`}
+                  className="h-[30px] w-auto block mobile-logo"
                   style={{ objectFit: 'contain' }}
                   alt="Khatoon Collection"
                   loading="eager"
