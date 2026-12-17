@@ -57,7 +57,7 @@ export default function HomeSlider() {
         @media (max-width: 1023px) {
           .kc-hero {
             height: 100dvh;
-            margin-top: -86px;
+            margin-top: -78px;
           }
         }
         .kc-hero .swiper,
@@ -106,18 +106,7 @@ export default function HomeSlider() {
         @media (max-width: 767px) {
           .kc-hero .swiper-button-prev,
           .kc-hero .swiper-button-next {
-            width: 34px !important;
-            height: 34px !important;
-          }
-          .kc-hero .swiper-button-prev::after,
-          .kc-hero .swiper-button-next::after {
-            font-size: 12px !important;
-          }
-          .kc-hero .swiper-button-prev {
-            left: 10px !important;
-          }
-          .kc-hero .swiper-button-next {
-            right: 10px !important;
+            display: none !important;
           }
         }
 
@@ -127,7 +116,7 @@ export default function HomeSlider() {
         }
         @media (max-width: 767px) {
           .kc-hero .swiper-pagination {
-            bottom: 14px !important;
+            display: none !important;
           }
         }
         .kc-hero .swiper-pagination-bullet {

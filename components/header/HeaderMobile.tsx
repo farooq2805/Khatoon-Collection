@@ -175,18 +175,18 @@ const closeAll = () => {
             ? "bg-transparent"
             : "bg-[#FEE5ED] shadow-sm border-b border-[#f57bb4]/20"
         }`}>
-          <div className={`relative flex items-center justify-between px-3 h-[52px] transition-all duration-300 ${
+          <div className={`relative flex items-center justify-between px-3 h-[44px] transition-all duration-300 ${
             isTransparent ? "bg-transparent" : "bg-[#FEE5ED]"
           }`}>
             {/* Left Column: Menu Button */}
             <div className="z-10 flex-shrink-0 flex justify-start">
               <button
                 onClick={() => setMenuOpen(true)}
-                className={`h-11 w-11 flex-shrink-0 grid place-items-center transition-colors duration-300 ${
+                className={`h-9 w-9 flex-shrink-0 grid place-items-center transition-colors duration-300 ${
                   isTransparent ? "text-white" : "text-gray-800"
                 }`}
               >
-                <FiMenu className="text-2xl" />
+                <FiMenu className="text-xl" />
               </button>
             </div>
 
@@ -199,7 +199,7 @@ const closeAll = () => {
               >
                 <img
                   src="/logo.svg?v=2"
-                  className={`h-[38px] w-auto block mobile-logo transition-all duration-300 ${
+                  className={`h-[30px] w-auto block mobile-logo transition-all duration-300 ${
                     isTransparent ? "brightness-0 invert" : ""
                   }`}
                   style={{ objectFit: 'contain' }}
@@ -215,16 +215,16 @@ const closeAll = () => {
             }`}>
               <button
                 onClick={() => setSearchOpen((s) => !s)}
-                className="h-11 w-11 grid place-items-center"
+                className="h-9 w-9 grid place-items-center"
               >
-                <FiSearch className="text-xl" />
+                <FiSearch className="text-lg" />
               </button>
 
               <button
                 onClick={() => setMiniCartOpen(true)}
-                className="relative h-11 w-11 grid place-items-center"
+                className="relative h-9 w-9 grid place-items-center"
               >
-                <FiShoppingCart className="text-xl" />
+                <FiShoppingCart className="text-lg" />
                 {cartCountSafe > 0 && (
                   <span className="absolute -top-1 -right-1 bg-[#f57bb4] text-white text-[10px] w-[18px] h-[18px] rounded-full grid place-items-center font-bold">
                     {cartCountSafe}
