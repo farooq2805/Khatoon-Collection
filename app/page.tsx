@@ -27,6 +27,21 @@ async function fetchWithReporting(url: string, tag: string) {
   }
 }
 
+const PREMIUM_NAMES: Record<string, string> = {
+  "Daily Wear": "Cotton Prints",
+  "Premium Daily wear": "Cotton Patchwork",
+  "Premium Daily Wear": "Cotton Patchwork",
+  "Mausummery Collection": "Mausummery Luxe",
+  "Premium Rayon Suit": "Office Casuals",
+  "Cord-set & Kaftan Collection": "Viral Kaftan",
+  "Cord-Set & Kaftan": "Viral Kaftan",
+  "Farshi Collection": "Royal Farshi",
+  "Viral Suit": "Trending Suits",
+  "Premium Branded Collection": "Designer Brands",
+  "Plus Size": "Plus Size Queens",
+  "Party Wear": "Party Glam",
+};
+
 async function getHomeData() {
   const api = process.env.NEXT_PUBLIC_API_URL ||
     process.env.API_URL ||
@@ -37,8 +52,14 @@ async function getHomeData() {
     fetchWithReporting(`${api}/publicproducts?limit=16&sort=newest`, "publicproducts"),
   ]);
 
+  const rawCategories = Array.isArray(catRes?.data) ? catRes.data : [];
+  const categoriesData = rawCategories.map((c: any) => ({
+    ...c,
+    name: PREMIUM_NAMES[c.name] || c.name,
+  }));
+
   return {
-    categoriesData: Array.isArray(catRes?.data) ? catRes.data : [],
+    categoriesData,
     productsData: Array.isArray(productsRes?.data) ? productsRes.data : [],
   };
 }
