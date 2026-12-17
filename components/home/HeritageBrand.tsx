@@ -7,17 +7,21 @@ export default function HeritageBrand() {
     <section className="w-full bg-white py-14 md:py-20 border-t border-gray-100">
       <div className="mx-auto max-w-[1200px] px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-          <div className="relative aspect-[4/5] md:aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-[#1a1a2e] via-[#2d1b30] to-[#4a2040]">
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
-              <div className="w-16 h-[2px] bg-[#C8A45D] mb-6" />
-              <span className="text-[#C8A45D] text-[11px] tracking-[0.35em] uppercase font-medium mb-3">Est. 2020</span>
-              <h3 className="font-serif text-white text-[32px] sm:text-[40px] leading-tight tracking-wide">
-                Khatoon<br />Collection
+          <div className="relative aspect-[4/5] md:aspect-square rounded-2xl overflow-hidden">
+            <img
+              src="/store.webp"
+              alt="Khatoon Collection Store"
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+              <span className="text-[#C8A45D] text-[10px] tracking-[0.3em] uppercase font-medium">Est. 2020</span>
+              <h3 className="font-serif text-[24px] sm:text-[28px] leading-tight tracking-wide mt-1">
+                Our Store
               </h3>
-              <div className="w-16 h-[2px] bg-[#C8A45D] mt-6 mb-6" />
-              <p className="text-white/60 text-[12px] tracking-[0.2em] uppercase">Premium Ethnic Wear</p>
+              <p className="text-white/70 text-[12px] mt-1">Mumbai, India</p>
             </div>
-            <div className="absolute inset-0 border border-white/10 rounded-2xl m-4" />
           </div>
 
           <div className="text-left">
