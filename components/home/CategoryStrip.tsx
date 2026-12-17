@@ -22,18 +22,18 @@ const FALLBACK =
   </svg>`);
 
 const PREMIUM_NAMES: Record<string, string> = {
-  "Daily Wear": "Everyday Elegance",
-  "Premium Daily wear": "Signature Daily Wear",
-  "Premium Daily Wear": "Signature Daily Wear",
+  "Daily Wear": "Cotton Prints",
+  "Premium Daily wear": "Cotton Patchwork",
+  "Premium Daily Wear": "Cotton Patchwork",
   "Mausummery Collection": "Mausummery Luxe",
-  "Premium Rayon Suit": "Rayon Elegance",
-  "Cord-set & Kaftan Collection": "Co-Ord & Kaftan Studio",
-  "Cord-Set & Kaftan": "Co-Ord & Kaftan Studio",
-  "Farshi Collection": "Royal Farshi Edit",
-  "Viral Suit": "Trending Now",
-  "Premium Branded Collection": "Designer Labels",
-  "Plus Size": "Curated Plus Size",
-  "Party Wear": "Party Wear Edit",
+  "Premium Rayon Suit": "Office Casuals",
+  "Cord-set & Kaftan Collection": "Viral Kaftan",
+  "Cord-Set & Kaftan": "Viral Kaftan",
+  "Farshi Collection": "Royal Farshi",
+  "Viral Suit": "Trending Suits",
+  "Premium Branded Collection": "Designer Brands",
+  "Plus Size": "Plus Size Queens",
+  "Party Wear": "Party Glam",
 };
 
 function getPremiumName(name: string): string {
