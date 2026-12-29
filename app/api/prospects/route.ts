@@ -1,52 +1,16 @@
-import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { db, ensureStorefrontSchema } from "@/lib/db";
+import { isAdmin, json, preflight } from "@/lib/adminAuth";
 
 // Checkout prospects: shoppers who filled the checkout form. The checkout page
 // saves them (POST); the admin dashboard lists them (GET, admin login required).
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.khatooncollection.in/api";
-const ADMIN_ORIGINS = ["https://panel.khatooncollection.in", "https://dashboard.khatooncollection.in"];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function withCors(res: NextResponse, request: Request): NextResponse {
-  const origin = request.headers.get("origin") || "";
-  if (ADMIN_ORIGINS.includes(origin)) {
-    res.headers.set("Access-Control-Allow-Origin", origin);
-    res.headers.set("Vary", "Origin");
-  }
-  return res;
-}
-
-function json(request: Request, body: unknown, status = 200) {
-  return withCors(NextResponse.json(body, { status }), request);
-}
-
-/** The bearer token must belong to an admin of the store API. */
-async function isAdmin(request: Request): Promise<boolean> {
-  const auth = request.headers.get("authorization");
-  if (!auth?.startsWith("Bearer ")) return false;
-  try {
-    const res = await fetch(`${API_URL}/auth/profile`, {
-      headers: { Authorization: auth },
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) return false;
-    const profile = await res.json();
-    return /admin/i.test(String(profile?.data?.role || ""));
-  } catch {
-    return false;
-  }
-}
 
 const str = (v: unknown, max = 300) => (typeof v === "string" ? v.trim().slice(0, max) || null : null);
 
 export async function OPTIONS(request: Request) {
-  const res = withCors(new NextResponse(null, { status: 204 }), request);
-  res.headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  return res;
+  return preflight(request, "GET, POST");
 }
 
 export async function GET(request: Request) {

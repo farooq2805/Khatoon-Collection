@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Copy, Mail, MessageCircle, Phone, Printer, Check, Loader2, Truck } from "lucide-react";
-import { api } from "../lib/api";
+import { api, STORE_URL } from "../lib/api";
 import { useOrders, customerName, customerPhone, customerEmail, ORDER_STATUSES, type Order } from "../lib/orders";
 import { dateTime, inr, orderNo, waLink } from "../lib/format";
+import { TrackingCard } from "../components/TrackingCard";
 import { Badge, ErrorNote, Spinner, StatusBadge, Thumb } from "../components/ui";
 
 const NEXT_STEP: Record<string, { status: string; label: string } | undefined> = {
@@ -30,7 +31,7 @@ function Section({ title, children, action }: { title: string; children: React.R
 
 export default function OrderDetail() {
   const { id } = useParams();
-  const { orders, loading, refresh } = useOrders();
+  const { orders, loading, trackingError, refresh } = useOrders();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -60,9 +61,16 @@ export default function OrderDetail() {
     }
   };
 
+  const trackingCode = o.trackingCode || o.awbNumber;
+  const shippedText = [
+    `Hi ${firstName}, good news! Your Khatoon Collection order ${orderNo(o.id)} has been shipped.`,
+    trackingCode && `${o.courier ? `${o.courier} tracking` : "Tracking"} code: ${trackingCode}.`,
+    `Track it here: ${STORE_URL}/track-order?order=${o.id}`,
+  ].filter(Boolean).join(" ");
+
   const waMessages = [
     { label: "Order confirmed", text: `Hi ${firstName}, thank you for shopping with Khatoon Collection! Your order ${orderNo(o.id)} is confirmed and will be dispatched soon.` },
-    { label: "Shipped", text: `Hi ${firstName}, good news! Your Khatoon Collection order ${orderNo(o.id)} has been shipped.${o.trackingUrl ? ` Track it here: ${o.trackingUrl}` : ""}` },
+    { label: "Shipped", text: shippedText },
     { label: "Ask for review", text: `Hi ${firstName}, we hope you love your outfit from Khatoon Collection! It would mean a lot if you could share a review or a photo with us.` },
   ];
 
@@ -132,6 +140,16 @@ export default function OrderDetail() {
             </div>
           </Section>
 
+          {trackingError ? (
+            <ErrorNote message={trackingError} />
+          ) : (
+            <TrackingCard
+              key={o.id}
+              order={o}
+              markShipped={o.status === "Confirmed" && o.paymentStatus === "Paid" ? () => setStatus("Shipped") : undefined}
+            />
+          )}
+
           <Section title="Payment">
             {(o.payments || []).length === 0 ? (
               <p className="text-sm text-neutral-500">No payment attempts recorded{o.paymentMethod ? ` · method ${o.paymentMethod}` : ""}.</p>
@@ -199,11 +217,6 @@ export default function OrderDetail() {
               {addressLines(o).map((l) => <div key={l}>{l}</div>)}
               {phone && <div>{phone}</div>}
             </div>
-            {(o.trackingUrl || o.awbNumber || o.trackingCode) && (
-              <div className="mt-3 rounded-lg bg-neutral-50 px-3 py-2 text-sm">
-                Tracking: {o.trackingUrl ? <a className="text-rose-brand underline" href={o.trackingUrl} target="_blank" rel="noreferrer">{o.awbNumber || o.trackingCode || "open"}</a> : o.awbNumber || o.trackingCode}
-              </div>
-            )}
           </Section>
 
           {phone && waLink(phone, "") && (

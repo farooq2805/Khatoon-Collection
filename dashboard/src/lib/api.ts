@@ -26,7 +26,8 @@ export async function api<T = any>(path: string, opts: Options = {}): Promise<T>
     signal: opts.signal,
   });
 
-  if (res.status === 401) {
+  // Only the store API decides whether the session has ended
+  if (res.status === 401 && !opts.base) {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     window.dispatchEvent(new Event("kc:logout"));

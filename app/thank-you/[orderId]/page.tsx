@@ -259,6 +259,9 @@ export default function ThankYouPage({
           )}
 
           <div className="mt-6 flex flex-wrap gap-3">
+            <Link href={`/track-order?order=${encodeURIComponent(orderId)}`} className="rounded-xl border px-4 py-2 font-semibold">
+              Track Order
+            </Link>
             <Link href="/products" className="rounded-xl border px-4 py-2 font-semibold">
               Continue Shopping
             </Link>
