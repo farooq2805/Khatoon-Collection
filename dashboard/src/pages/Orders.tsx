@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Download, Search, ShoppingBag, RefreshCw } from "lucide-react";
-import { useOrders, customerName, customerPhone, customerEmail, isToShip, type Order } from "../lib/orders";
+import { useOrders, customerName, customerPhone, customerEmail, isToShip, needsTracking, type Order } from "../lib/orders";
 import { dateTime, inr, istDayStart, orderNo, timeAgo } from "../lib/format";
 import { Empty, ErrorNote, PageHeader, Spinner, StatusBadge, Tabs, Thumb } from "../components/ui";
 
-type Tab = "all" | "Confirmed" | "unpaid" | "Shipped" | "Delivered" | "Cancelled";
+type Tab = "all" | "Confirmed" | "unpaid" | "Shipped" | "untracked" | "Delivered" | "Cancelled";
 type Period = "7" | "30" | "90" | "all";
 
 const TAB_FILTERS: Record<Tab, (o: Order) => boolean> = {
@@ -13,12 +13,13 @@ const TAB_FILTERS: Record<Tab, (o: Order) => boolean> = {
   Confirmed: isToShip,
   unpaid: (o) => o.paymentStatus !== "Paid" && o.status !== "Cancelled",
   Shipped: (o) => o.status === "Shipped",
+  untracked: needsTracking,
   Delivered: (o) => o.status === "Delivered",
   Cancelled: (o) => o.status === "Cancelled",
 };
 
 function toCsv(rows: Order[]): string {
-  const head = ["Order", "Date", "Customer", "Phone", "Email", "City", "Pincode", "Items", "Payment", "Status", "Total"];
+  const head = ["Order", "Date", "Customer", "Phone", "Email", "City", "Pincode", "Items", "Payment", "Status", "Courier", "Tracking code", "Total"];
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = rows.map((o) =>
     [
@@ -32,6 +33,8 @@ function toCsv(rows: Order[]): string {
       o.orderItems.map((i) => `${i.productName}${i.variantLabel ? ` (${i.variantLabel})` : ""} x${i.quantity}`).join("; "),
       o.paymentStatus,
       o.status,
+      o.courier,
+      o.trackingCode || o.awbNumber,
       Number(o.totalAmount),
     ]
       .map(esc)
@@ -64,7 +67,7 @@ export default function Orders() {
     const needle = q.trim().toLowerCase().replace(/^#?ord-0*/, "");
     return inPeriod.filter(TAB_FILTERS[tab]).filter((o) => {
       if (!needle) return true;
-      return [String(o.id), customerName(o), customerPhone(o), customerEmail(o), o.shippingCity, ...o.orderItems.map((i) => i.productName)]
+      return [String(o.id), customerName(o), customerPhone(o), customerEmail(o), o.shippingCity, o.trackingCode, o.awbNumber, ...o.orderItems.map((i) => i.productName)]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(needle));
     });
@@ -115,6 +118,7 @@ export default function Orders() {
             { value: "Confirmed", label: "To ship", count: counts.Confirmed },
             { value: "unpaid", label: "Unpaid", count: counts.unpaid },
             { value: "Shipped", label: "Shipped", count: counts.Shipped },
+            { value: "untracked", label: "No tracking", count: counts.untracked },
             { value: "Delivered", label: "Delivered", count: counts.Delivered },
             { value: "Cancelled", label: "Cancelled", count: counts.Cancelled },
           ]}
@@ -122,7 +126,7 @@ export default function Orders() {
         <div className="flex gap-2">
           <div className="relative flex-1 lg:w-72">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-            <input className="input pl-9" placeholder="Order no., name, phone, product…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="input pl-9" placeholder="Order, name, phone, tracking…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <select className="input w-auto" value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
             <option value="7">Last 7 days</option>
@@ -165,7 +169,14 @@ export default function Orders() {
                       </div>
                     </td>
                     <td><StatusBadge status={o.paymentStatus} /></td>
-                    <td><StatusBadge status={o.status} /></td>
+                    <td>
+                      <StatusBadge status={o.status} />
+                      {(o.trackingCode || o.awbNumber) ? (
+                        <div className="mt-1 max-w-[180px] truncate text-xs text-neutral-500">{[o.courier, o.trackingCode || o.awbNumber].filter(Boolean).join(" · ")}</div>
+                      ) : needsTracking(o) && (
+                        <div className="mt-1 text-xs font-medium text-amber-700">Add tracking code</div>
+                      )}
+                    </td>
                     <td className="text-right font-semibold">{inr(o.totalAmount)}</td>
                   </tr>
                 ))}

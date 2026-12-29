@@ -37,7 +37,16 @@ export function ensureStorefrontSchema(): Promise<void> {
            created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
            updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
          );
-         CREATE INDEX IF NOT EXISTS checkout_prospects_created_idx ON storefront.checkout_prospects (created_at DESC);`
+         CREATE INDEX IF NOT EXISTS checkout_prospects_created_idx ON storefront.checkout_prospects (created_at DESC);
+         CREATE TABLE IF NOT EXISTS storefront.order_tracking (
+           order_id        BIGINT PRIMARY KEY,
+           courier         TEXT,
+           tracking_number TEXT NOT NULL,
+           tracking_url    TEXT,
+           phones          TEXT[] NOT NULL DEFAULT '{}',
+           created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+           updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+         );`
       )
       .then(() => undefined)
       .catch((err) => {

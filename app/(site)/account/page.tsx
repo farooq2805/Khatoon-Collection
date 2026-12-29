@@ -263,7 +263,7 @@ export default function AccountPage() {
   // ✅ Load orders only when Orders tab is active
   useEffect(() => {
     if (checkingAuth) return;
-    if (active === "orders") loadOrders();
+    if (active === "orders" || active === "tracking") loadOrders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, checkingAuth]);
 
@@ -420,7 +420,7 @@ export default function AccountPage() {
             </div>
 
             {/* ORDERS PANEL */}
-            {active === "orders" && (
+            {(active === "orders" || active === "tracking") && (
               <div className="mt-8">
                 {ordersErr ? (
                   <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -494,16 +494,14 @@ export default function AccountPage() {
                             <ChevronRight className="h-3.5 w-3.5" />
                           </Link>
 
-                          {o.trackingUrl && (
-                            <a
+                          {(o.status === "Shipped" || o.status === "Delivered") && (
+                            <Link
                               className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-800 transition-colors"
-                              href={o.trackingUrl}
-                              target="_blank"
-                              rel="noreferrer"
+                              href={`/account/orders/${o.id}`}
                             >
                               <Truck className="h-3.5 w-3.5" />
-                              Track Shipment
-                            </a>
+                              Tracking code
+                            </Link>
                           )}
                         </div>
                       </div>
@@ -514,7 +512,7 @@ export default function AccountPage() {
             )}
 
             {/* OTHER PANELS */}
-            {active !== "orders" && (
+            {active !== "orders" && active !== "tracking" && (
               <div className="mt-10 text-sm text-gray-600">
                 This section will be wired in the next phases.
               </div>

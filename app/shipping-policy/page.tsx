@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function ShippingPolicy() {
   return (
     <div className="bg-gray-50 min-h-screen py-10 px-4">
@@ -61,8 +63,9 @@ export default function ShippingPolicy() {
             Order Tracking
           </h2>
           <p className="text-gray-600 text-sm md:text-base">
-            Once your order is shipped, tracking details will be shared via email or SMS
-            to help you monitor your delivery status.
+            Once your order is shipped, you can see its courier and tracking code on our{" "}
+            <Link href="/track-order" className="font-medium text-[#b83d78] underline">Track Order</Link> page.
+            You need your order number and the phone number used for the order.
           </p>
         </section>
 

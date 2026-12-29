@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { api } from "./api";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { api, STORE_URL } from "./api";
 
 export type OrderItem = {
   id: number;
@@ -26,6 +26,9 @@ export type Order = {
   trackingCode?: string | null;
   trackingUrl?: string | null;
   awbNumber?: string | null;
+  courier?: string | null;
+  /** The tracking code was typed in this dashboard (not left over from the store API). */
+  hasSavedTracking?: boolean;
   customerName?: string | null;
   customerEmail?: string | null;
   guestPhone?: string | null;
@@ -58,7 +61,16 @@ export const customerName = (o: Order) =>
 export const customerPhone = (o: Order) => o.guestPhone || o.user?.phone || null;
 export const customerEmail = (o: Order) => o.customerEmail || o.user?.email || null;
 
-type OrdersState = { orders: Order[]; loading: boolean; error: string | null; refresh: () => Promise<void> };
+/** Every phone number on the order; signed-in checkouts keep theirs in the address text. */
+export const orderPhones = (o: Order): string[] =>
+  [o.guestPhone, o.user?.phone, ...(o.shippingAddress?.match(/\b[6-9]\d{9}\b/g) || [])].filter((p): p is string => !!p);
+
+/** Shipped, but the customer has no tracking code to follow. */
+export const needsTracking = (o: Order) => o.status === "Shipped" && !o.trackingCode && !o.awbNumber;
+
+type SavedTracking = { orderId: number; courier: string | null; trackingNumber: string; trackingUrl: string | null };
+
+type OrdersState = { orders: Order[]; loading: boolean; error: string | null; trackingError: string | null; refresh: () => Promise<void> };
 const OrdersContext = createContext<OrdersState | null>(null);
 
 /** Loads all orders once and shares them between pages; refresh after edits. */
@@ -66,12 +78,25 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [trackingError, setTrackingError] = useState<string | null>(null);
+  const savedTracking = useRef<Map<number, SavedTracking> | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       setError(null);
-      const res = await api<{ data: Order[] }>("/orders/admin/all");
-      setOrders(Array.isArray(res.data) ? res.data : []);
+      const [res, tracking] = await Promise.all([
+        api<{ data: Order[] }>("/orders/admin/all"),
+        // Orders still load if tracking can't
+        api<{ data: SavedTracking[] }>("/api/tracking", { base: STORE_URL }).catch(() => null),
+      ]);
+      if (tracking) savedTracking.current = new Map(tracking.data.map((t) => [t.orderId, t]));
+      setTrackingError(savedTracking.current ? null : "Tracking codes could not be loaded. Refresh the page to try again.");
+      setOrders(
+        (Array.isArray(res.data) ? res.data : []).map((o) => {
+          const t = savedTracking.current?.get(o.id);
+          return t ? { ...o, courier: t.courier, trackingCode: t.trackingNumber, trackingUrl: t.trackingUrl, hasSavedTracking: true } : o;
+        })
+      );
     } catch (e: any) {
       setError(e.message || "Could not load orders");
     } finally {
@@ -85,7 +110,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(t);
   }, [refresh]);
 
-  return <OrdersContext.Provider value={{ orders, loading, error, refresh }}>{children}</OrdersContext.Provider>;
+  return <OrdersContext.Provider value={{ orders, loading, error, trackingError, refresh }}>{children}</OrdersContext.Provider>;
 }
 
 export function useOrders() {

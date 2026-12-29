@@ -83,7 +83,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/account" className="text-[#f57bb4] hover:text-white transition-colors text-sm font-semibold">
+                <Link href="/track-order" className="text-[#f57bb4] hover:text-white transition-colors text-sm font-semibold">
                   Track My Order
                 </Link>
               </li>

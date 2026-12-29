@@ -5,7 +5,9 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
+import TrackingDetails from "@/components/TrackingDetails";
 import { orderService } from "@/services/orderService";
+import { trackOrder, type TrackedOrder } from "@/services/trackingService";
 import { clearStoredUsername, clearToken, getToken } from "@/lib/storage";
 import { getErrorMessage } from "@/lib/http";
 import type { OrderDTO } from "@/lib/types";
@@ -43,6 +45,13 @@ export default function OrderDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [order, setOrder] = useState<OrderDTO | null>(null);
+
+  const [tracking, setTracking] = useState<TrackedOrder | null>(null);
+
+  // Courier and code the store team added; the order still shows without it
+  useEffect(() => {
+    if (id && getToken()) trackOrder(id).then(setTracking).catch(() => setTracking(null));
+  }, [id]);
 
   // Auth guard
   useEffect(() => {
@@ -176,17 +185,9 @@ export default function OrderDetailsPage() {
               </div>
 
               {/* Tracking */}
-              {(order as any).trackingUrl ? (
-                <div className="mt-5 rounded-xl border p-4">
-                  <div className="text-sm font-semibold">Tracking</div>
-                  <a
-                    href={(order as any).trackingUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-2 inline-block text-sm underline"
-                  >
-                    Open tracking link
-                  </a>
+              {tracking?.trackingNumber || tracking?.trackingUrl ? (
+                <div className="mt-5 max-w-md rounded-xl border p-4">
+                  <TrackingDetails {...tracking} />
                 </div>
               ) : null}
 
