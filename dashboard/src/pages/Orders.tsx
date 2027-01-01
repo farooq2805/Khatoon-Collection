@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Download, Search, ShoppingBag, RefreshCw } from "lucide-react";
-import { useOrders, customerName, customerPhone, customerEmail, isToShip, needsTracking, type Order } from "../lib/orders";
+import { useOrders, canAddTracking, customerName, customerPhone, customerEmail, isToShip, needsTracking, type Order } from "../lib/orders";
 import { dateTime, inr, istDayStart, orderNo, timeAgo } from "../lib/format";
 import { Empty, ErrorNote, PageHeader, Spinner, StatusBadge, Tabs, Thumb } from "../components/ui";
 
@@ -152,6 +152,8 @@ export default function Orders() {
                     <td>
                       <div className="font-semibold">{orderNo(o.id)}</div>
                       <div className="text-xs text-neutral-500" title={dateTime(o.orderDate)}>{timeAgo(o.orderDate)}</div>
+                      {/* The Status column is off-screen on phones */}
+                      {canAddTracking(o) && <div className="mt-1 text-xs font-medium text-amber-700 md:hidden">Add tracking code</div>}
                     </td>
                     <td>
                       <div className="max-w-[200px] truncate font-medium">{customerName(o)}</div>
@@ -173,7 +175,7 @@ export default function Orders() {
                       <StatusBadge status={o.status} />
                       {(o.trackingCode || o.awbNumber) ? (
                         <div className="mt-1 max-w-[180px] truncate text-xs text-neutral-500">{[o.courier, o.trackingCode || o.awbNumber].filter(Boolean).join(" · ")}</div>
-                      ) : needsTracking(o) && (
+                      ) : canAddTracking(o) && (
                         <div className="mt-1 text-xs font-medium text-amber-700">Add tracking code</div>
                       )}
                     </td>
