@@ -176,7 +176,7 @@ export default function OrderDetail() {
                   key={s}
                   disabled={!!busy || o.status === s}
                   onClick={() => setStatus(s)}
-                  className={`btn ${o.status === s ? "bg-brand-800 text-white" : s === "Cancelled" ? "border border-red-200 bg-white text-red-600 hover:bg-red-50" : "btn-secondary"}`}
+                  className={`btn ${o.status === s ? "bg-brand-800 text-white !opacity-100" : s === "Cancelled" ? "border border-red-200 bg-white text-red-600 hover:bg-red-50" : "btn-secondary"}`}
                 >
                   {busy === s && <Loader2 className="h-4 w-4 animate-spin" />} {s}
                 </button>

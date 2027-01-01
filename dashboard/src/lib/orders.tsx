@@ -65,8 +65,13 @@ export const customerEmail = (o: Order) => o.customerEmail || o.user?.email || n
 export const orderPhones = (o: Order): string[] =>
   [o.guestPhone, o.user?.phone, ...(o.shippingAddress?.match(/\b[6-9]\d{9}\b/g) || [])].filter((p): p is string => !!p);
 
+const hasTracking = (o: Order) => !!(o.trackingCode || o.awbNumber);
+
 /** Shipped, but the customer has no tracking code to follow. */
-export const needsTracking = (o: Order) => o.status === "Shipped" && !o.trackingCode && !o.awbNumber;
+export const needsTracking = (o: Order) => o.status === "Shipped" && !hasTracking(o);
+
+/** Ready for a tracking code: waiting to ship, or shipped without one. */
+export const canAddTracking = (o: Order) => needsTracking(o) || (isToShip(o) && !hasTracking(o));
 
 type SavedTracking = { orderId: number; courier: string | null; trackingNumber: string; trackingUrl: string | null };
 
